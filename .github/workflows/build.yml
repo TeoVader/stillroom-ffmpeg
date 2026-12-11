@@ -1,0 +1,86 @@
+# Builds and checks the ffmpeg bundled with Stillroom (macOS Apple Silicon and Windows x64) from config.sh and build.sh.
+# On every push and pull request: build, check, keep the archives as workflow artifacts for 7 days.
+# By hand (Run workflow) on main with «publish»: a DRAFT release ffmpeg-<version>-<rev> with the binaries, the exact
+# ffmpeg and dav1d sources, the build script and its configuration. A maintainer publishes the draft after checking it.
+name: build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: 'Create the draft release ffmpeg-<version>-<rev> (main only)'
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { target: mac-arm64, os: macos-14 }
+          # Windows: cross-compiled on Linux with llvm-mingw (downloaded and checked by build.sh)
+          - { target: win-x64, os: ubuntu-24.04 }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - name: Tools (macOS)
+        if: runner.os == 'macOS'
+        run: brew install ninja pkgconf
+      - name: Tools (Linux)
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y ninja-build pkg-config
+      - run: JOBS=4 bash build.sh ${{ matrix.target }} "$RUNNER_TEMP/out"
+      - name: Check the binary (macOS)
+        if: runner.os == 'macOS'
+        run: |
+          ff="$RUNNER_TEMP/out/ffmpeg"
+          "$ff" -hide_banner -version
+          "$ff" -hide_banner -encoders | grep h264_videotoolbox
+          "$ff" -hide_banner -decoders | grep -E ' (prores|dnxhd|cfhd|libdav1d) '
+          "$ff" -hide_banner -hwaccels | grep videotoolbox
+          # system libraries only
+          otool -L "$ff"
+          ! otool -L "$ff" | tail -n +2 | grep -v -E '^\s+(/usr/lib/|/System/Library/)'
+      - name: Archive
+        run: |
+          name="ffmpeg-$(. ./config.sh; echo "$FFMPEG_VERSION-$BUILD_REV")-${{ matrix.target }}.tar.gz"
+          tar -czf "$RUNNER_TEMP/$name" -C "$RUNNER_TEMP/out" .
+          echo "${{ matrix.target }}: \`$(shasum -a 256 "$RUNNER_TEMP/$name" | cut -d' ' -f1)\` $(du -h "$RUNNER_TEMP/out/"ffmpeg* | cut -f1)" >> "$GITHUB_STEP_SUMMARY"
+          echo "ARCHIVE=$RUNNER_TEMP/$name" >> "$GITHUB_ENV"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: ffmpeg-${{ matrix.target }}
+          path: ${{ env.ARCHIVE }}
+          retention-days: 7
+
+  publish:
+    if: github.event_name == 'workflow_dispatch' && inputs.publish && github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with: { path: '${{ runner.temp }}/dist', merge-multiple: true }
+      # binaries, the exact sources (LGPL 2.1 section 6) and the build configuration, in the same release
+      - name: Draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          . ./config.sh
+          tag="ffmpeg-$FFMPEG_VERSION-$BUILD_REV"
+          d="$RUNNER_TEMP/dist"
+          curl -fsSL -o "$d/ffmpeg-$FFMPEG_VERSION.tar.xz" "$FFMPEG_URL" && echo "$FFMPEG_SHA256  $d/ffmpeg-$FFMPEG_VERSION.tar.xz" | sha256sum -c
+          curl -fsSL -o "$d/dav1d-$DAV1D_VERSION.tar.xz" "$DAV1D_URL" && echo "$DAV1D_SHA256  $d/dav1d-$DAV1D_VERSION.tar.xz" | sha256sum -c
+          cp build.sh config.sh LICENSE THIRD_PARTY.md "$d/"
+          (cd "$d" && sha256sum * | tee SHA256SUMS.txt >> "$GITHUB_STEP_SUMMARY")
+          gh release create "$tag" "$d"/* --draft --target "$GITHUB_SHA" --title "ffmpeg $FFMPEG_VERSION for Stillroom ($BUILD_REV)" --notes-file RELEASE_NOTES.md
