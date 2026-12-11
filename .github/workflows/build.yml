@@ -24,7 +24,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { target: mac-arm64, os: macos-14 }
+          - { target: mac-arm64, os: macos-15 }
           # Windows: cross-compiled on Linux with llvm-mingw (downloaded and checked by build.sh)
           - { target: win-x64, os: ubuntu-24.04 }
     runs-on: ${{ matrix.os }}
