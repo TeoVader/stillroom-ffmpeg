@@ -8,7 +8,8 @@ The ffmpeg binaries published by this repository contain the following software.
 - Source: <https://ffmpeg.org/releases/ffmpeg-8.1.4.tar.xz>
   (SHA-256 `8155bdaf6640bfcec206d543a152832d1737a225eb64edf7d9e4f912f0f04bac`), also attached to each release here.
 - Built without modifications and without GPL or nonfree parts (no `--enable-gpl`, `--enable-nonfree` or
-  `--enable-version3`); `configure` reports `License: LGPL version 2.1 or later`.
+  `--enable-version3`); `configure` reports `License: LGPL version 2.1 or later`. The audio decoders (AAC, MP3,
+  Opus, Vorbis, FLAC, ALAC, AC-3, PCM…) and libswresample are FFmpeg's own LGPL code: no external audio library.
 - Licence: GNU Lesser General Public License, version 2.1 or (at your option) any later version. Full text:
   [`LICENSE`](LICENSE).
 - FFmpeg is a trademark of Fabrice Bellard, originator of the FFmpeg project. <https://ffmpeg.org>
