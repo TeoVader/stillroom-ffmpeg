@@ -26,7 +26,7 @@ Audio (since `stillroom2`), for the speech search only: FFmpeg's own native deco
 Opus, Vorbis, FLAC, ALAC, AC-3/E-AC-3, PCM (16/24/32-bit integer big and little endian, 32/64-bit float, A-law,
 µ-law) and IMA ADPCM (QuickTime); the WAV, Ogg, MP3, FLAC and raw AAC demuxers (MOV/MP4, Matroska/WebM, MXF, AVI and
 MPEG-TS/PS were already there); libswresample with the `aresample`, `aformat`, `anull` and `atrim` filters; the
-`pcm_f32le` encoder with the raw `f32le` and `wav` muxers. No external audio library and nothing nonfree: every
+`pcm_f32le` encoder with the raw `pcm_f32le` (`-f f32le`) and `wav` muxers. No external audio library and nothing nonfree: every
 audio decoder is part of FFmpeg's LGPL code. [`tests/smoke.sh`](tests/smoke.sh) checks every build with the
 fixtures in [`tests/fixtures`](tests/fixtures). `build.sh` stops if ffmpeg's `configure` does not report
 `License: LGPL version 2.1 or later`. The full lists are in [`config.sh`](config.sh).
@@ -43,7 +43,7 @@ Common to every target:
 --enable-decoder=prores,dnxhd,cfhd,h264,hevc,libdav1d,mpeg2video,mpeg4,mjpeg,dvvideo,vp8,vp9,v210,v410,r210,rawvideo,qtrle,png,jpeg2000,aac,aac_latm,mp3,mp3float,mp2,mp2float,opus,vorbis,flac,alac,ac3,eac3,pcm_s16le,pcm_s16be,pcm_s24le,pcm_s24be,pcm_s32le,pcm_s32be,pcm_f32le,pcm_f32be,pcm_f64le,pcm_alaw,pcm_mulaw,adpcm_ima_qt
 --enable-parser=h264,hevc,av1,mpeg4video,mpegvideo,mjpeg,dnxhd,prores,vp8,vp9,png,jpeg2000,aac,aac_latm,mpegaudio,opus,vorbis,flac,ac3
 --enable-filter=scale,format,null,setsar,bwdif,aresample,aformat,anull,atrim
---enable-muxer=mp4,null,f32le,wav
+--enable-muxer=mp4,null,pcm_f32le,wav
 --enable-protocol=file,pipe
 --enable-swresample --enable-encoder=pcm_f32le
 ```
@@ -134,7 +134,7 @@ per estrarre l'audio come PCM grezzo 16 kHz mono per la ricerca nel parlato fatt
   del sistema (VideoToolbox sul Mac, Media Foundation su Windows).
 - Audio (da `stillroom2`), solo per la ricerca nel parlato: i decodificatori nativi di FFmpeg per AAC, MP3/MP2, Opus,
   Vorbis, FLAC, ALAC, AC-3/E-AC-3, PCM e IMA ADPCM, i demuxer WAV/Ogg/MP3/FLAC/AAC, libswresample con i filtri
-  `aresample`/`aformat`/`anull`/`atrim` e l'uscita `pcm_f32le` (`f32le`, `wav`). Nessuna libreria audio esterna, niente
+  `aresample`/`aformat`/`anull`/`atrim` e l'uscita `pcm_f32le` (muxer `pcm_f32le`, cioè `-f f32le`, e `wav`). Nessuna libreria audio esterna, niente
   nonfree. `tests/smoke.sh` prova ogni build con le fixture in `tests/fixtures`. Configurazione completa in [`config.sh`](config.sh)
   e sopra («Exact configure line»); ogni binario la riporta in `BUILD.txt`. `build.sh` si ferma se `configure` non
   dice «LGPL version 2.1 or later».

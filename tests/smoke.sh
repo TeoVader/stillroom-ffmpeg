@@ -23,7 +23,7 @@ pcm() {
   args+=(-i "file:$f")
   [ -n "$t" ] && args+=(-t "$t")
   args+=(-map 0:a:0 -vn -sn -dn -ac 1 -ar 16000 -f f32le pipe:1)
-  "${WRAP[@]}" "$FF" "${args[@]}"
+  ${WRAP[@]+"${WRAP[@]}"} "$FF" "${args[@]}"
 }
 
 # check <name> <bytes> <expected> <tolerance>

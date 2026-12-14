@@ -10,7 +10,7 @@ with the configuration in [`config.sh`](https://github.com/TeoVader/stillroom-ff
 - Encoders: only the operating system's (VideoToolbox on macOS, Media Foundation on Windows).
 - New in `stillroom2`: audio for the on-device speech search. FFmpeg's native decoders for AAC, MP3/MP2, Opus,
   Vorbis, FLAC, ALAC, AC-3/E-AC-3, PCM and IMA ADPCM, the WAV/Ogg/MP3/FLAC/AAC demuxers, libswresample
-  (`aresample`, `aformat`, `anull`, `atrim`) and raw float32 PCM output (`pcm_f32le`, `f32le`/`wav` muxers).
+  (`aresample`, `aformat`, `anull`, `atrim`) and raw float32 PCM output (`pcm_f32le` encoder and muxer, `wav` muxer).
   Still LGPL 2.1 or later, nothing nonfree. Video decoding is unchanged from `stillroom1`.
 
 ### Files
