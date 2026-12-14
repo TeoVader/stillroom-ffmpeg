@@ -46,9 +46,22 @@ jobs:
           "$ff" -hide_banner -encoders | grep h264_videotoolbox
           "$ff" -hide_banner -decoders | grep -E ' (prores|dnxhd|cfhd|libdav1d) '
           "$ff" -hide_banner -hwaccels | grep videotoolbox
+          "$ff" -hide_banner -decoders | grep -E ' (aac|opus|pcm_s24le) '
           # system libraries only
           otool -L "$ff"
           ! otool -L "$ff" | tail -n +2 | grep -v -E '^\s+(/usr/lib/|/System/Library/)'
+      # the speech search's audio extraction (16 kHz mono float32) on the fixtures in tests/fixtures
+      - name: Audio smoke test (macOS)
+        if: runner.os == 'macOS'
+        run: bash tests/smoke.sh "$RUNNER_TEMP/out/ffmpeg"
+      - name: Audio smoke test (Windows binary under Wine)
+        if: matrix.target == 'win-x64'
+        env:
+          WINEDEBUG: -all
+        run: |
+          sudo apt-get install -y --no-install-recommends wine64 wine
+          wine "$RUNNER_TEMP/out/ffmpeg.exe" -hide_banner -version
+          bash tests/smoke.sh "$RUNNER_TEMP/out/ffmpeg.exe" wine
       - name: Archive
         run: |
           name="ffmpeg-$(. ./config.sh; echo "$FFMPEG_VERSION-$BUILD_REV")-${{ matrix.target }}.tar.gz"
