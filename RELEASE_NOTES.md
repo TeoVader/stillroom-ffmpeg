@@ -8,10 +8,10 @@ with the configuration in [`config.sh`](https://github.com/TeoVader/stillroom-ff
   `--enable-version3`, no x264/x265).
 - dav1d **1.5.5** (BSD-2-Clause) for AV1, linked statically.
 - Encoders: only the operating system's (VideoToolbox on macOS, Media Foundation on Windows).
-- New in `stillroom3`: audio for the on-device speech search. FFmpeg's native decoders for AAC, MP3/MP2, Opus,
+- From `stillroom2`: audio for the on-device speech search. FFmpeg's native decoders for AAC, MP3/MP2, Opus,
   Vorbis, FLAC, ALAC, AC-3/E-AC-3, PCM and IMA ADPCM, the WAV/Ogg/MP3/FLAC/AAC demuxers, libswresample
   (`aresample`, `aformat`, `anull`, `atrim`) and raw float32 PCM output (`pcm_f32le` encoder and muxer, `wav` muxer).
-  New in `stillroom3`: native `webm` muxer (`FF_MUXERS`) so Stillroom can remux screen recordings in bug reports without metadata or chapters (`cleanRecording()`). Still LGPL 2.1 or later, nothing nonfree. Video and audio decoding are unchanged from `stillroom2`.
+- New in `stillroom3`: native `webm` muxer (`FF_MUXERS`) so Stillroom can remux screen recordings in bug reports without metadata or chapters (`cleanRecording()`). Still LGPL 2.1 or later, nothing nonfree. Video and audio decoding are unchanged from `stillroom2`.
 
 ### Files
 
