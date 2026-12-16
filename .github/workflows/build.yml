@@ -47,6 +47,7 @@ jobs:
           "$ff" -hide_banner -decoders | grep -E ' (prores|dnxhd|cfhd|libdav1d) '
           "$ff" -hide_banner -hwaccels | grep videotoolbox
           "$ff" -hide_banner -decoders | grep -E ' (aac|opus|pcm_s24le) '
+          "$ff" -hide_banner -muxers | grep -E ' webm '
           # system libraries only
           otool -L "$ff"
           ! otool -L "$ff" | tail -n +2 | grep -v -E '^\s+(/usr/lib/|/System/Library/)'
