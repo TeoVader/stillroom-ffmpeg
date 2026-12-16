@@ -7,7 +7,7 @@ FFMPEG_VERSION="8.1.4"
 FFMPEG_URL="https://ffmpeg.org/releases/ffmpeg-8.1.4.tar.xz"
 FFMPEG_SHA256="8155bdaf6640bfcec206d543a152832d1737a225eb64edf7d9e4f912f0f04bac"
 # release tag of this build: raise it when anything below changes (the release tag, the app's notices and BUILD.txt show it)
-BUILD_REV="stillroom2"
+BUILD_REV="stillroom3"
 
 # AV1 decoder (BSD-2-Clause), linked statically
 DAV1D_VERSION="1.5.5"
@@ -30,7 +30,7 @@ FF_DEMUXERS="mov,mxf,matroska,avi,mpegts,mpegps,wav,ogg,mp3,flac,aac"
 FF_DECODERS="prores,dnxhd,cfhd,h264,hevc,libdav1d,mpeg2video,mpeg4,mjpeg,dvvideo,vp8,vp9,v210,v410,r210,rawvideo,qtrle,png,jpeg2000,aac,aac_latm,mp3,mp3float,mp2,mp2float,opus,vorbis,flac,alac,ac3,eac3,pcm_s16le,pcm_s16be,pcm_s24le,pcm_s24be,pcm_s32le,pcm_s32be,pcm_f32le,pcm_f32be,pcm_f64le,pcm_alaw,pcm_mulaw,adpcm_ima_qt"
 FF_PARSERS="h264,hevc,av1,mpeg4video,mpegvideo,mjpeg,dnxhd,prores,vp8,vp9,png,jpeg2000,aac,aac_latm,mpegaudio,opus,vorbis,flac,ac3"
 FF_FILTERS="scale,format,null,setsar,bwdif,aresample,aformat,anull,atrim"
-FF_MUXERS="mp4,null,pcm_f32le,wav"
+FF_MUXERS="mp4,webm,null,pcm_f32le,wav"
 # the raw float32 PCM of the speech search: the pcm_f32le muxer is the `-f f32le` format
 FF_ENCODERS_AUDIO="pcm_f32le"
 FF_PROTOCOLS="file,pipe"

@@ -49,4 +49,18 @@ else
   echo "FAIL video-only.mp4: unexpected error: $err"; fail=1
 fi
 
+# WebM metadata-strip remux (stillroom3: cleanRecording() in app/src/main/main.js)
+tmp_webm="$HERE/.smoke-webm-$$.webm"
+trap 'rm -f "$tmp_webm"' EXIT
+if ${WRAP[@]+"${WRAP[@]}"} "$FF" -hide_banner -nostdin -loglevel error -i "file:$FIX/opus.webm" -map 0:a:0 -c copy -map_metadata -1 -map_chapters -1 -fflags +bitexact -f webm -y "file:$tmp_webm"; then
+  magic=$(od -An -tx1 -N4 "$tmp_webm" | tr -d ' \n')
+  if [ "$magic" = "1a45dfa3" ]; then
+    echo "ok   webm muxer remux: EBML header ok"
+  else
+    echo "FAIL webm muxer remux: bad header ($magic)"; fail=1
+  fi
+else
+  echo "FAIL webm muxer remux: ffmpeg failed"; fail=1
+fi
+
 exit "$fail"
