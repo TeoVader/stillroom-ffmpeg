@@ -1,4 +1,4 @@
-# Builds and checks the ffmpeg bundled with Stillroom (macOS Apple Silicon and Windows x64) from config.sh and build.sh.
+# Builds and checks the ffmpeg bundled with Stillroom (macOS Apple Silicon and Windows x64/ARM64) from config.sh and build.sh.
 # On every push and pull request: build, check, keep the archives as workflow artifacts for 7 days.
 # By hand (Run workflow) on main with «publish»: a DRAFT release ffmpeg-<version>-<rev> with the binaries, the exact
 # ffmpeg and dav1d sources, the build script and its configuration. A maintainer publishes the draft after checking it.
@@ -27,6 +27,7 @@ jobs:
           - { target: mac-arm64, os: macos-15 }
           # Windows: cross-compiled on Linux with llvm-mingw (downloaded and checked by build.sh)
           - { target: win-x64, os: ubuntu-24.04 }
+          - { target: win-arm64, os: ubuntu-24.04 }
     runs-on: ${{ matrix.os }}
     timeout-minutes: 60
     steps:
@@ -64,6 +65,10 @@ jobs:
           sudo apt-get install -y --no-install-recommends wine64 wine
           wine "$RUNNER_TEMP/out/ffmpeg.exe" -hide_banner -version
           bash tests/smoke.sh "$RUNNER_TEMP/out/ffmpeg.exe" wine
+      - name: Check the binary (Windows ARM64)
+        if: matrix.target == 'win-arm64'
+        run: |
+          file "$RUNNER_TEMP/out/ffmpeg.exe" | tee /dev/stderr | grep -iqE 'Aarch64|ARM64'
       - name: Archive
         run: |
           name="ffmpeg-$(. ./config.sh; echo "$FFMPEG_VERSION-$BUILD_REV")-${{ matrix.target }}.tar.gz"

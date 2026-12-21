@@ -4,7 +4,7 @@
 #
 #   bash build.sh <target> [out-dir]
 #
-# target: win-x64 (cross-compiled on Linux x86_64 with llvm-mingw: WSL is fine), mac-arm64 / mac-x64 (on a Mac with
+# target: win-x64 / win-arm64 (cross-compiled on Linux x86_64 with llvm-mingw: WSL is fine), mac-arm64 / mac-x64 (on a Mac with
 # the Xcode command line tools), linux-x64 (development and tests only, no
 # hardware encoder). out-dir defaults to out/<target> next to this script (ignored by git).
 # Needs: curl, tar, xz, make, a C compiler for the host, python3, ninja, pkg-config. Downloads go to a temporary folder
@@ -18,7 +18,7 @@ HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 . "$HERE/config.sh"
 
 TARGET="${1:-}"
-case "$TARGET" in win-x64|mac-arm64|mac-x64|linux-x64) ;; *) echo "target: win-x64 | mac-arm64 | mac-x64 | linux-x64" >&2; exit 2 ;; esac
+case "$TARGET" in win-x64|win-arm64|mac-arm64|mac-x64|linux-x64) ;; *) echo "target: win-x64 | win-arm64 | mac-arm64 | mac-x64 | linux-x64" >&2; exit 2 ;; esac
 OUT="${2:-$HERE/out/$TARGET}"
 JOBS="${JOBS:-4}"
 WORK="${FF_WORK:-$(mktemp -d)}"
@@ -59,14 +59,15 @@ FF_TARGET=()
 FF_EXTRA=()
 EXE=ffmpeg
 case "$TARGET" in
-  win-x64)
+  win-x64|win-arm64)
     F=$(fetch "$LLVM_MINGW_URL" "$LLVM_MINGW_SHA256"); tar -xf "$F" -C "$WORK/tools"
     export PATH="$(echo "$WORK"/tools/llvm-mingw-*/bin):$PATH"
-    P=x86_64-w64-mingw32
+    ARCH=$([ "$TARGET" = win-arm64 ] && echo aarch64 || echo x86_64)
+    P="$ARCH-w64-mingw32"
     CROSS_FILE="$WORK/cross.txt"
     printf '%s\n' "[binaries]" "c = '$P-clang'" "ar = '$P-ar'" "strip = '$P-strip'" "windres = '$P-windres'" \
-      "[host_machine]" "system = 'windows'" "cpu_family = 'x86_64'" "cpu = 'x86_64'" "endian = 'little'" > "$CROSS_FILE"
-    FF_TARGET=(--enable-cross-compile --target-os=mingw32 --arch=x86_64 --cross-prefix="$P-" --cc="$P-clang" --cxx="$P-clang++"
+      "[host_machine]" "system = 'windows'" "cpu_family = '$ARCH'" "cpu = '$ARCH'" "endian = 'little'" > "$CROSS_FILE"
+    FF_TARGET=(--enable-cross-compile --target-os=mingw32 --arch="$ARCH" --cross-prefix="$P-" --cc="$P-clang" --cxx="$P-clang++"
       --nm=llvm-nm --ar=llvm-ar --ranlib=llvm-ranlib --strip=llvm-strip --windres="$P-windres" --extra-ldflags=-static)
     # (Media Foundation encoders need the D3D11 types since ffmpeg 8)
     FF_EXTRA=(--enable-mediafoundation --enable-d3d11va --enable-encoder="$FF_ENCODERS_WIN")
@@ -110,7 +111,7 @@ quiet ./configure "${FF_TARGET[@]}" "${CONFIGURE[@]}"
 cp "$WORK/step.log" "$WORK/configure.out"
 grep -q '^License: LGPL version 2.1 or later' "$WORK/configure.out" || { echo "not an LGPL 2.1+ configuration" >&2; grep '^License' "$WORK/configure.out" >&2; exit 1; }
 make -j"$JOBS" >/dev/null
-case "$TARGET" in win-x64) llvm-strip "$EXE" ;; *) strip "$EXE" ;; esac
+case "$TARGET" in win-*) llvm-strip "$EXE" ;; *) strip "$EXE" ;; esac
 
 cp "$EXE" "$OUT/$EXE"
 cp COPYING.LGPLv2.1 "$OUT/LICENSE-ffmpeg-LGPL-2.1.txt"
