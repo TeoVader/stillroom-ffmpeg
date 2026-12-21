@@ -7,7 +7,7 @@ FFMPEG_VERSION="8.1.4"
 FFMPEG_URL="https://ffmpeg.org/releases/ffmpeg-8.1.4.tar.xz"
 FFMPEG_SHA256="8155bdaf6640bfcec206d543a152832d1737a225eb64edf7d9e4f912f0f04bac"
 # release tag of this build: raise it when anything below changes (the release tag, the app's notices and BUILD.txt show it)
-BUILD_REV="stillroom4"
+BUILD_REV="stillroom5"
 
 # AV1 decoder (BSD-2-Clause), linked statically
 DAV1D_VERSION="1.5.5"
@@ -31,8 +31,9 @@ FF_DECODERS="prores,dnxhd,cfhd,h264,hevc,libdav1d,mpeg2video,mpeg4,mjpeg,dvvideo
 FF_PARSERS="h264,hevc,av1,mpeg4video,mpegvideo,mjpeg,dnxhd,prores,vp8,vp9,png,jpeg2000,aac,aac_latm,mpegaudio,opus,vorbis,flac,ac3"
 FF_FILTERS="scale,format,null,setsar,bwdif,aresample,aformat,anull,atrim"
 FF_MUXERS="mp4,webm,null,pcm_f32le,wav,rawvideo"
-# the raw float32 PCM of the speech search: the pcm_f32le muxer is the `-f f32le` format
+# the raw float32 PCM of the speech search (`-f f32le`) and raw RGB24 frames of the YuNet hero selector (`-f rawvideo`)
 FF_ENCODERS_AUDIO="pcm_f32le"
+FF_ENCODERS_RAW="rawvideo"
 FF_PROTOCOLS="file,pipe"
 # encoders: only the system ones (patents licensed by Apple and Microsoft with the OS), never x264/x265
 FF_ENCODERS_MAC="h264_videotoolbox,hevc_videotoolbox"

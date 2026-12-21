@@ -105,7 +105,7 @@ CONFIGURE=(--extra-version="$BUILD_REV" --disable-everything --disable-autodetec
   --enable-libdav1d
   --enable-demuxer="$FF_DEMUXERS" --enable-decoder="$FF_DECODERS" --enable-parser="$FF_PARSERS" --enable-filter="$FF_FILTERS"
   --enable-muxer="$FF_MUXERS" --enable-protocol="$FF_PROTOCOLS"
-  --enable-swresample --enable-encoder="$FF_ENCODERS_AUDIO"
+  --enable-swresample --enable-encoder="$FF_ENCODERS_AUDIO,$FF_ENCODERS_RAW"
   "${FF_EXTRA[@]}")
 quiet ./configure "${FF_TARGET[@]}" "${CONFIGURE[@]}"
 cp "$WORK/step.log" "$WORK/configure.out"
