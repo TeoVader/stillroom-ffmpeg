@@ -50,6 +50,7 @@ jobs:
           "$ff" -hide_banner -decoders | grep -E ' (aac|opus|pcm_s24le) '
           "$ff" -hide_banner -muxers | grep -E ' webm '
           "$ff" -hide_banner -muxers | grep -E ' rawvideo '
+          "$ff" -hide_banner -encoders | grep -E ' rawvideo '
           # system libraries only
           otool -L "$ff"
           ! otool -L "$ff" | tail -n +2 | grep -v -E '^\s+(/usr/lib/|/System/Library/)'
@@ -64,6 +65,7 @@ jobs:
         run: |
           sudo apt-get install -y --no-install-recommends wine64 wine
           wine "$RUNNER_TEMP/out/ffmpeg.exe" -hide_banner -version
+          wine "$RUNNER_TEMP/out/ffmpeg.exe" -hide_banner -encoders | grep -E ' rawvideo '
           bash tests/smoke.sh "$RUNNER_TEMP/out/ffmpeg.exe" wine
       - name: Check the binary (Windows ARM64)
         if: matrix.target == 'win-arm64'
